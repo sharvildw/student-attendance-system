@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Student - Attendance System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🎓 Attendance System</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="add-student.html" class="active">Add Student</a></li>
+      <li><a href="mark-attendance.html">Mark Attendance</a></li>
+      <li><a href="attendance-report.html">Reports</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h1>👨‍🎓 Add New Student</h1>
+    
+    <div class="form-container">
+      <form id="addStudentForm">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="Enter student name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="rollNumber">Roll Number</label>
+          <input type="text" id="rollNumber" name="rollNumber" placeholder="Enter roll number" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="class">Class / Division</label>
+          <input type="text" id="class" name="class" placeholder="e.g., Class 10-A" required>
+        </div>
+        
+        <div class="form-buttons">
+          <button type="submit" class="btn-primary">Add Student</button>
+          <button type="reset" class="btn-secondary">Reset</button>
+        </div>
+      </form>
+      
+      <div id="message" class="message"></div>
+    </div>
+
+    <div class="recent-section">
+      <h2>📋 All Students</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Roll Number</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTable">
+          <tr>
+            <td colspan="4" class="loading">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    loadStudents();
+    
+    document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('name').value.trim();
+      const rollNumber = document.getElementById('rollNumber').value.trim();
+      const studentClass = document.getElementById('class').value.trim();
+      
+      if (!name || !rollNumber || !studentClass) {
+        showMessage('Please fill all fields', 'error');
+        return;
+      }
+      
+      try {
+        const response = await fetch('http://localhost:3000/api/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, rollNumber, class: studentClass })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showMessage('Student added successfully!', 'success');
+          document.getElementById('addStudentForm').reset();
+          loadStudents();
+        } else {
+          showMessage(data.error || 'Failed to add student', 'error');
+        }
+      } catch (error) {
+        showMessage('Error: ' + error.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
